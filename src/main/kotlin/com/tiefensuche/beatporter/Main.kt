@@ -2,6 +2,7 @@ package com.tiefensuche.beatporter
 
 import com.tiefensuche.beatport.api.Track
 import com.tiefensuche.beatporter.services.Beatport
+import com.tiefensuche.beatporter.services.Spotify
 import com.tiefensuche.beatporter.services.Tidal
 import java.io.File
 import java.io.FileInputStream
@@ -20,17 +21,26 @@ fun main() {
 
     val beatport = Beatport(Config.prop)
     val tidal = Tidal(Config.prop)
+    val spotify = Spotify()
 
     val genres = HashMap<Int, String>()
     for (genre in beatport.api.getGenres(false)) {
         genres[genre.id] = genre.name
     }
+    genres[0] = "Spotify Release Radar"
 
     while (true) {
         println(genres)
         println("Choose genre")
         val scanner = Scanner(System.`in`)
         val choice = scanner.nextLine().toInt()
+
+        if (choice == 0) {
+            tidal.createPlaylist(
+                "Release Radar",
+                spotify.getReleaseRadar().map { Track(0, it.artist, it.title, it.duration, it.artwork, it.url) })
+            continue
+        }
 
         val tracks = mutableListOf<Track>()
         while (true) {
