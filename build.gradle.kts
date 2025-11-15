@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.0.20"
+    id("org.graalvm.buildtools.native") version "0.11.1"
 }
 
 repositories {
@@ -15,4 +16,21 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22)
+    }
+}
+
+graalvmNative {
+    toolchainDetection.set(true)
+    binaries {
+        named("main") {
+            imageName.set("beatporter")
+            mainClass.set("com.tiefensuche.beatporter.MainKt")
+            buildArgs.add("--enable-url-protocols=https")
+        }
+    }
 }
